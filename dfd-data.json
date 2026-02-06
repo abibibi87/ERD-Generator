@@ -1,0 +1,13 @@
+{
+  "level": 1,
+  "externalEntities": [
+    {
+      "id": "ee_User",
+      "name": "User",
+      "type": "external_entity"
+    }
+  ],
+  "processes": [],
+  "dataStores": [],
+  "dataFlows": []
+}

@@ -1,0 +1,123 @@
+{
+  "level": 1,
+  "externalEntities": [
+    {
+      "id": "ee_Customer",
+      "name": "Customer",
+      "type": "external_entity"
+    },
+    {
+      "id": "ee_Admin",
+      "name": "Admin",
+      "type": "external_entity"
+    }
+  ],
+  "processes": [
+    {
+      "id": "proc_1",
+      "name": "Proses Pendaftaran",
+      "number": "1.0",
+      "type": "process",
+      "entity_source": "Customer"
+    },
+    {
+      "id": "proc_2",
+      "name": "Proses Pemesanan",
+      "number": "2.0",
+      "type": "process",
+      "entity_source": "Customer"
+    },
+    {
+      "id": "proc_3",
+      "name": "Proses Pembayaran",
+      "number": "3.0",
+      "type": "process",
+      "entity_source": "Customer"
+    }
+  ],
+  "dataStores": [
+    {
+      "id": "ds_customers",
+      "name": "customers",
+      "displayName": "D1: Customers",
+      "type": "data_store"
+    },
+    {
+      "id": "ds_orders",
+      "name": "orders",
+      "displayName": "D2: Orders",
+      "type": "data_store"
+    },
+    {
+      "id": "ds_payments",
+      "name": "payments",
+      "displayName": "D3: Payments",
+      "type": "data_store"
+    }
+  ],
+  "dataFlows": [
+    {
+      "id": "flow_1",
+      "from": "ee_Customer",
+      "to": "proc_1",
+      "label": "Data Pelanggan",
+      "type": "data_flow"
+    },
+    {
+      "id": "flow_2",
+      "from": "proc_1",
+      "to": "ds_customers",
+      "label": "Info Pelanggan Baru",
+      "type": "data_flow"
+    },
+    {
+      "id": "flow_3",
+      "from": "ee_Customer",
+      "to": "proc_2",
+      "label": "Data Pesanan",
+      "type": "data_flow"
+    },
+    {
+      "id": "flow_4",
+      "from": "proc_2",
+      "to": "ds_orders",
+      "label": "Info Pesanan Baru",
+      "type": "data_flow"
+    },
+    {
+      "id": "flow_5",
+      "from": "ds_orders",
+      "to": "proc_3",
+      "label": "Detail Pesanan",
+      "type": "data_flow"
+    },
+    {
+      "id": "flow_6",
+      "from": "ee_Customer",
+      "to": "proc_3",
+      "label": "Data Pembayaran",
+      "type": "data_flow"
+    },
+    {
+      "id": "flow_7",
+      "from": "proc_3",
+      "to": "ds_payments",
+      "label": "Info Pembayaran",
+      "type": "data_flow"
+    },
+    {
+      "id": "flow_8",
+      "from": "proc_3",
+      "to": "ee_Customer",
+      "label": "Nota Pembayaran",
+      "type": "data_flow"
+    },
+    {
+      "id": "flow_9",
+      "from": "ds_orders",
+      "to": "ee_Admin",
+      "label": "Laporan Pesanan",
+      "type": "data_flow"
+    }
+  ]
+}

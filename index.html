@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ERD & DFD Generator</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🗂️ ERD & DFD Generator</h1>
+            <p class="subtitle">Generate Chen Notation ERD & Data Flow Diagrams</p>
+        </header>
+
+        <main>
+            <!-- Tab Navigation -->
+            <nav class="tab-nav">
+                <button class="tab-btn active" data-tab="erd">📊 ERD (Chen Notation)</button>
+                <button class="tab-btn" data-tab="dfd">🔄 DFD (Data Flow)</button>
+            </nav>
+
+            <!-- ==================== ERD TAB ==================== -->
+            <div class="tab-content active" id="erdTab">
+                <!-- Settings Bar -->
+                <section class="settings-bar">
+                    <div class="setting-group">
+                        <label>🌐 Bahasa</label>
+                        <select id="languageSelect">
+                            <option value="id">🇮🇩 Indonesia</option>
+                            <option value="en">🇬🇧 English</option>
+                        </select>
+                    </div>
+                    <div class="setting-group">
+                        <label>📐 Jarak Atribut</label>
+                        <select id="spacingSelect">
+                            <option value="normal">Normal (120px)</option>
+                            <option value="wide" selected>Lebar (180px)</option>
+                            <option value="extra">Extra Lebar (240px)</option>
+                        </select>
+                    </div>
+                </section>
+
+                <!-- Color Picker Section -->
+                <section class="color-picker-section">
+                    <h3>🎨 Pengaturan Warna ERD</h3>
+                    <div class="color-pickers">
+                        <div class="color-picker-group">
+                            <label>Entity (Tabel)</label>
+                            <div class="color-input-wrapper">
+                                <input type="color" id="entityColor" value="#dae8fc">
+                                <span class="color-preview">#dae8fc</span>
+                            </div>
+                            <div class="color-input-wrapper">
+                                <label>Border</label>
+                                <input type="color" id="entityStroke" value="#6c8ebf">
+                            </div>
+                        </div>
+                        <div class="color-picker-group">
+                            <label>Atribut</label>
+                            <div class="color-input-wrapper">
+                                <input type="color" id="attrColor" value="#fff2cc">
+                            </div>
+                            <div class="color-input-wrapper">
+                                <label>Border</label>
+                                <input type="color" id="attrStroke" value="#d6b656">
+                            </div>
+                        </div>
+                        <div class="color-picker-group">
+                            <label>Primary Key</label>
+                            <div class="color-input-wrapper">
+                                <input type="color" id="pkColor" value="#ffe6cc">
+                            </div>
+                            <div class="color-input-wrapper">
+                                <label>Border</label>
+                                <input type="color" id="pkStroke" value="#d79b00">
+                            </div>
+                        </div>
+                        <div class="color-picker-group">
+                            <label>Foreign Key</label>
+                            <div class="color-input-wrapper">
+                                <input type="color" id="fkColor" value="#d5e8d4">
+                            </div>
+                            <div class="color-input-wrapper">
+                                <label>Border</label>
+                                <input type="color" id="fkStroke" value="#82b366">
+                            </div>
+                        </div>
+                        <div class="color-picker-group">
+                            <label>Relationship</label>
+                            <div class="color-input-wrapper">
+                                <input type="color" id="relColor" value="#f8cecc">
+                            </div>
+                            <div class="color-input-wrapper">
+                                <label>Border</label>
+                                <input type="color" id="relStroke" value="#b85450">
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Upload Section -->
+                <section class="upload-section">
+                    <div class="upload-area" id="uploadArea">
+                        <div class="upload-icon">📁</div>
+                        <h3>Upload SQL File</h3>
+                        <p>Drag & drop file .sql atau klik untuk browse</p>
+                        <input type="file" id="sqlFile" accept=".sql" hidden>
+                        <button class="btn btn-primary" id="browseBtn">Browse Files</button>
+                    </div>
+                    
+                    <div class="divider">
+                        <span>atau</span>
+                    </div>
+                    
+                    <div class="paste-area">
+                        <h3>Paste SQL Query</h3>
+                        <textarea id="sqlInput" placeholder="Paste CREATE TABLE statements di sini..."></textarea>
+                        <button class="btn btn-secondary" id="parseBtn">Parse SQL</button>
+                    </div>
+                </section>
+
+                <!-- ERD Preview Section -->
+                <section class="preview-section" id="previewSection" style="display: none;">
+                    <div class="preview-header">
+                        <h2>📊 Database Structure</h2>
+                        <div class="stats">
+                            <span class="stat"><strong id="tableCount">0</strong> Tables</span>
+                            <span class="stat"><strong id="columnCount">0</strong> Columns</span>
+                            <span class="stat"><strong id="relationCount">0</strong> Relations</span>
+                        </div>
+                    </div>
+
+                    <div class="filter-info" id="filterInfo" style="display: none;">
+                        <span class="filter-badge">
+                            ⚠️ <span id="excludedCount">0</span> tabel di-exclude
+                            <button class="btn-link" id="resetExcludes">Reset</button>
+                        </span>
+                    </div>
+
+                    <div class="tables-grid" id="tablesGrid"></div>
+
+                    <!-- ERD Preview Canvas -->
+                    <div class="erd-preview-container">
+                        <h3>👁️ Preview ERD</h3>
+                        <div class="erd-preview-wrapper">
+                            <canvas id="erdCanvas" width="1200" height="800"></canvas>
+                        </div>
+                        <div class="preview-controls">
+                            <button class="btn btn-secondary" id="zoomInBtn">🔍+ Zoom In</button>
+                            <button class="btn btn-secondary" id="zoomOutBtn">🔍- Zoom Out</button>
+                            <button class="btn btn-secondary" id="resetZoomBtn">↺ Reset</button>
+                        </div>
+                    </div>
+
+                    <div class="export-actions">
+                        <button class="btn btn-success btn-large" id="exportBtn">
+                            ⬇️ Download ERD Draw.io XML
+                        </button>
+                        <p class="hint">💡 Klik ❌ pada tabel untuk exclude dari export</p>
+                    </div>
+                </section>
+            </div>
+
+            <!-- ==================== DFD TAB ==================== -->
+            <div class="tab-content" id="dfdTab">
+                <!-- DFD Level Selection -->
+                <section class="settings-bar">
+                    <div class="setting-group">
+                        <label>📊 DFD Level</label>
+                        <select id="dfdLevelSelect">
+                            <option value="0">Level 0 (Context Diagram)</option>
+                            <option value="1">Level 1</option>
+                        </select>
+                    </div>
+                    <div class="setting-group">
+                        <label>🌐 Bahasa</label>
+                        <select id="dfdLanguageSelect">
+                            <option value="id">🇮🇩 Indonesia</option>
+                            <option value="en">🇬🇧 English</option>
+                        </select>
+                    </div>
+                </section>
+
+                <!-- NEW: Import Project Scan -->
+                <section class="upload-section dfd-upload">
+                    <div class="upload-area small-upload" id="dfdUploadArea">
+                        <div class="upload-icon">🚀</div>
+                        <h3>Import Laravel Scan</h3>
+                        <p>Upload <code>dfd-data.json</code> hasil scan script python</p>
+                        <input type="file" id="dfdFile" accept=".json" hidden>
+                        <button class="btn btn-primary" id="dfdBrowseBtn">Browse JSON</button>
+                    </div>
+                    <div class="info-box">
+                        <h4>🤖 Cara Auto-Generate:</h4>
+                        <ol>
+                            <li>Download script <code>laravel_dfd_scanner.py</code></li>
+                            <li>Letakkan di root folder project Laravel Anda</li>
+                            <li>Jalankan: <code>python3 laravel_dfd_scanner.py</code></li>
+                            <li>Upload file hasil <code>dfd-data.json</code> di sini</li>
+                        </ol>
+                        <a href="laravel_dfd_scanner.py" download class="btn btn-secondary btn-sm" style="margin-top: 10px;">⬇️ Download Script</a>
+                    </div>
+                </section>
+
+                <!-- DFD Color Picker -->
+                <section class="color-picker-section">
+                    <h3>🎨 Pengaturan Warna DFD</h3>
+                    <div class="color-pickers">
+                        <div class="color-picker-group">
+                            <label>External Entity</label>
+                            <div class="color-input-wrapper">
+                                <input type="color" id="dfdEntityColor" value="#e3f2fd">
+                            </div>
+                            <div class="color-input-wrapper">
+                                <label>Border</label>
+                                <input type="color" id="dfdEntityStroke" value="#1976d2">
+                            </div>
+                        </div>
+                        <div class="color-picker-group">
+                            <label>Process</label>
+                            <div class="color-input-wrapper">
+                                <input type="color" id="dfdProcessColor" value="#fff3e0">
+                            </div>
+                            <div class="color-input-wrapper">
+                                <label>Border</label>
+                                <input type="color" id="dfdProcessStroke" value="#f57c00">
+                            </div>
+                        </div>
+                        <div class="color-picker-group">
+                            <label>Data Store</label>
+                            <div class="color-input-wrapper">
+                                <input type="color" id="dfdStoreColor" value="#e8f5e9">
+                            </div>
+                            <div class="color-input-wrapper">
+                                <label>Border</label>
+                                <input type="color" id="dfdStoreStroke" value="#388e3c">
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- DFD Elements Management -->
+                <section class="dfd-builder">
+                    <div class="dfd-panel">
+                        <h3>👤 External Entities</h3>
+                        <div class="add-element-form">
+                            <input type="text" id="entityNameInput" placeholder="Nama entity (User, Admin, Bank...)">
+                            <button class="btn btn-primary" id="addEntityBtn">+ Tambah</button>
+                        </div>
+                        <ul class="element-list" id="entityList"></ul>
+                    </div>
+
+                    <div class="dfd-panel">
+                        <h3>⚙️ Processes</h3>
+                        <div class="add-element-form">
+                            <input type="text" id="processNameInput" placeholder="Nama proses (Login, Checkout...)">
+                            <button class="btn btn-primary" id="addProcessBtn">+ Tambah</button>
+                        </div>
+                        <ul class="element-list" id="processList"></ul>
+                    </div>
+
+                    <div class="dfd-panel" id="dataStorePanel">
+                        <h3>🗄️ Data Stores</h3>
+                        <div class="add-element-form">
+                            <input type="text" id="storeNameInput" placeholder="Nama data store">
+                            <button class="btn btn-primary" id="addStoreBtn">+ Tambah</button>
+                        </div>
+                        <p class="hint" id="storeHint">💡 Data store otomatis ter-generate dari ERD jika sudah di-parse</p>
+                        <button class="btn btn-secondary" id="importFromErdBtn">📥 Import dari ERD</button>
+                        <ul class="element-list" id="storeList"></ul>
+                    </div>
+
+                    <div class="dfd-panel dfd-panel-wide">
+                        <h3>➡️ Data Flows</h3>
+                        <div class="add-flow-form">
+                            <select id="flowFromSelect">
+                                <option value="">-- Dari --</option>
+                            </select>
+                            <span class="flow-arrow">→</span>
+                            <select id="flowToSelect">
+                                <option value="">-- Ke --</option>
+                            </select>
+                            <input type="text" id="flowLabelInput" placeholder="Label (Data Login, Info User...)">
+                            <button class="btn btn-primary" id="addFlowBtn">+ Tambah Flow</button>
+                        </div>
+                        <ul class="element-list flow-list" id="flowList"></ul>
+                    </div>
+                </section>
+
+                <!-- DFD Preview -->
+                <section class="preview-section" id="dfdPreviewSection">
+                    <div class="preview-header">
+                        <h2>👁️ Preview DFD</h2>
+                        <div class="stats">
+                            <span class="stat"><strong id="dfdEntityCount">0</strong> Entities</span>
+                            <span class="stat"><strong id="dfdProcessCount">0</strong> Processes</span>
+                            <span class="stat"><strong id="dfdStoreCount">0</strong> Stores</span>
+                            <span class="stat"><strong id="dfdFlowCount">0</strong> Flows</span>
+                        </div>
+                    </div>
+
+                    <div class="erd-preview-container">
+                        <div class="erd-preview-wrapper">
+                            <canvas id="dfdCanvas" width="1200" height="800"></canvas>
+                        </div>
+                        <div class="preview-controls">
+                            <button class="btn btn-secondary" id="dfdZoomInBtn">🔍+ Zoom In</button>
+                            <button class="btn btn-secondary" id="dfdZoomOutBtn">🔍- Zoom Out</button>
+                            <button class="btn btn-secondary" id="dfdResetZoomBtn">↺ Reset</button>
+                        </div>
+                    </div>
+
+                    <div class="export-actions">
+                        <button class="btn btn-success btn-large" id="exportDfdBtn">
+                            ⬇️ Download DFD Draw.io XML
+                        </button>
+                        <p class="hint">Import file XML ke draw.io untuk edit layout</p>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <footer>
+            <p>ERD & DFD Generator v2.0 | Chen Notation & Data Flow Diagrams for Draw.io</p>
+        </footer>
+    </div>
+
+    <!-- Scripts with Cache Busting -->
+    <script src="js/sql-parser.js?v=3"></script>
+    <script src="js/chen-generator.js?v=3"></script>
+    <script src="js/drawio-exporter.js?v=3"></script>
+    <script src="js/erd-renderer.js?v=3"></script>
+    <script src="js/dfd-generator.js?v=3"></script>
+    <script src="js/dfd-renderer.js?v=3"></script>
+    <script src="js/dfd-drawio-exporter.js?v=3"></script>
+    <script src="js/app.js?v=3"></script>
+</body>
+</html>
